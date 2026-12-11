@@ -1,0 +1,27 @@
+type Kategoria {
+  id: ID!
+  nev: String!
+}
+
+type Recept {
+  id: ID!
+  nev: String!
+  kat_id: Int!
+  kep_eleresi_ut: String!
+  leiras: String!
+  kategoria: Kategoria @belongsTo
+}
+
+type Query {
+  receptek: [Recept!]! @all(model: "Recept")
+  kategoriak: [Kategoria!]! @all(model: "Kategoria")
+}
+
+type Mutation {
+  createRecept(
+    nev: String!
+    kat_id: Int!
+    kep_eleresi_ut: String!
+    leiras: String!
+  ): Recept @create
+}

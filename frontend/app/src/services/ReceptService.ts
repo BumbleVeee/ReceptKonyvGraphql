@@ -1,30 +1,74 @@
 import type { receptType } from "../types/receptType";
 
-const API_URL='http://127.0.0.1:8000/api/recept'
+const GRAPHQL_URL = "/graphql";
 
-export function getReceptek() {
-  return fetch(API_URL)
-    .then((response)=>{
-        if(!response.ok){
-            throw new Error("Failed to fetch receptek");
-        }
-        return response.json() as Promise<receptType[]>
-    })
+export async function getReceptek(): Promise<receptType[]> {
+  const query = `
+    query {
+      receptek {
+        id
+        nev
+        kat_id
+        kep_eleresi_ut
+        leiras
+      }
+    }
+  `;
+
+  const response = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ query }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch receptek");
+  }
+
+  const json = await response.json();
+
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message);
+  }
+
+  return json.data.receptek;
 }
 
-export function postRecept(ujRecept: Omit<receptType, "id">) {
-  return fetch(API_URL, {
+export async function postRecept(ujRecept: receptType): Promise<receptType> {
+  const query = `
+    mutation ($nev: String!, $kat_id: Int!, $kep_eleresi_ut: String!, $leiras: String!) {
+      createRecept(nev: $nev, kat_id: $kat_id, kep_eleresi_ut: $kep_eleresi_ut, leiras: $leiras) {
+        id
+        nev
+        kat_id
+        kep_eleresi_ut
+        leiras
+      }
+    }
+  `;
+
+  const response = await fetch(GRAPHQL_URL, {
     method: "POST",
-    headers:{
-        "Content-Type":"applications/json",
-        "Accept":"applocation/json"
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
     },
-    body: JSON.stringify(ujRecept)
-  })
-    .then((response)=>{
-        if(!response.ok){
-            throw new Error("Failed to post recept");
-        }
-        return response.json() as Promise<receptType>
-    })
+    body: JSON.stringify({ query, variables: ujRecept }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to post recept");
+  }
+
+  const json = await response.json();
+  console.log("Mentés válasz:", json);
+
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message);
+  }
+
+  return json.data.createRecept;
 }

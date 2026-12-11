@@ -1,13 +1,35 @@
 import type { kategoriaType } from "../types/kategoriaType";
 
-const API_URL='http://127.0.0.1:8000/api/kategoria'
+const GRAPHQL_URL = "/graphql";
 
-export function getKategoriak() {
-  return fetch(API_URL)
-    .then((response)=>{
-        if(!response.ok){
-            throw new Error("Failed to fetch kategoriak");
-        }
-        return response.json() as Promise<kategoriaType[]>
-    })
+export async function getKategoriak(): Promise<kategoriaType[]> {
+  const query = `
+    query {
+      kategoriak {
+        id
+        nev
+      }
+    }
+  `;
+
+  const response = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ query }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch kategoriak");
+  }
+
+  const json = await response.json();
+
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message);
+  }
+
+  return json.data.kategoriak;
 }
