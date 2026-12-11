@@ -55,6 +55,7 @@ export async function postRecept(ujRecept: receptType): Promise<receptType> {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
+      Authorization: "Bearer " + localStorage.getItem("token"),
     },
     body: JSON.stringify({ query, variables: ujRecept }),
   });

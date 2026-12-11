@@ -1,6 +1,7 @@
 type Kategoria {
   id: ID!
   nev: String!
+  receptekSzama: Int! @count(relation: "receptek")
 }
 
 type Recept {
@@ -15,13 +16,24 @@ type Recept {
 type Query {
   receptek: [Recept!]! @all(model: "Recept")
   kategoriak: [Kategoria!]! @all(model: "Kategoria")
+  # az összes recept száma, a ReceptekOsszesen osztály számolja
+  receptekOsszesen: Int! @field(resolver: "App\\GraphQL\\Queries\\ReceptekOsszesen")
+  # név szerinti keresés, a ReceptekKeresese osztály futtatja
+  receptekKeresese(szoveg: String!): [Recept!]! @field(resolver: "App\\GraphQL\\Queries\\ReceptekKeresese")
 }
 
 type Mutation {
+  # Bejelentkezés
+  login(email: String!, password: String!): String!
+    @field(resolver: "App\\GraphQL\\Mutations\\Login")
+
   createRecept(
     nev: String!
     kat_id: Int!
     kep_eleresi_ut: String!
     leiras: String!
-  ): Recept @create
+  ): Recept
+    @guard(with: ["sanctum"])
+    @can(ability: "create", model: "App\\Models\\Recept")
+    @create
 }
